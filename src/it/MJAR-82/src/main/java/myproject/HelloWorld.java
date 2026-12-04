@@ -18,7 +18,6 @@
  */
 package myproject;
 
-import org.apache.commons.lang.*;
 import org.codehaus.plexus.context.*;
 import org.codehaus.plexus.logging.Logger;
 import org.codehaus.plexus.logging.console.*;
@@ -57,7 +56,7 @@ public class HelloWorld {
         Context context = new DefaultContext();
         ConsoleLogger consoleLogger = new ConsoleLogger(Logger.LEVEL_INFO, "console");
         consoleLogger.info("great it works");
-        if (StringUtils.isEmpty(empty)) {
+        if (empty == null || empty.isEmpty()) {
             System.exit(0);
         }
         System.exit(1);
