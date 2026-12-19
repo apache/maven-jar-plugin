@@ -172,6 +172,11 @@
       <scope>test</scope>
     </dependency>
     <dependency>
+      <groupId>org.codehaus.plexus</groupId>
+      <artifactId>plexus-xml</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
       <groupId>org.mockito</groupId>
       <artifactId>mockito-core</artifactId>
       <version>4.11.0</version>
@@ -205,6 +210,21 @@
               <exclude>src/test/resources/unit/mjar-71-manifest-file/MANIFEST.MF</exclude>
             </inputExcludes>
           </configuration>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-dependency-plugin</artifactId>
+          <executions>
+            <execution>
+              <id>analyze</id>
+              <configuration>
+                <ignoredUnusedDeclaredDependencies combine.children="append">
+                  <!-- MojoExtension in maven-plugin-testing-harness uses plexus-xml types; the plugin's own classes do not -->
+                  <ignoredUnusedDeclaredDependency>org.codehaus.plexus:plexus-xml</ignoredUnusedDeclaredDependency>
+                </ignoredUnusedDeclaredDependencies>
+              </configuration>
+            </execution>
+          </executions>
         </plugin>
       </plugins>
     </pluginManagement>
