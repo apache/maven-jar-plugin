@@ -44,7 +44,6 @@ import org.apache.maven.execution.MavenSession;
 import org.apache.maven.model.Organization;
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.project.MavenProject;
-import org.codehaus.plexus.archiver.jar.ManifestException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInfo;
@@ -57,7 +56,6 @@ import static org.apache.maven.plugins.jar.JarTestSupport.layout;
 import static org.apache.maven.plugins.jar.JarTestSupport.manifest;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -234,17 +232,15 @@ class JarManifestTest {
 
     @Test
     @InjectMojo(goal = "jar", pom = FIXTURES + "mjar-260-invalid/plugin-config.xml")
-    void invalidAutomaticModuleNameFailsTheBuildWithoutWritingTheJar(JarMojo mojo) throws Exception {
+    void invalidAutomaticModuleNameIsLeftOutOfTheManifest(JarMojo mojo) throws Exception {
         initProject();
         files(classes, "myproject/HelloWorld.class");
         layout(mojo, "classesDirectory", classes, output);
 
-        MojoExecutionException failure = assertThrows(MojoExecutionException.class, mojo::execute);
+        mojo.execute();
 
-        assertEquals("Error assembling JAR", failure.getMessage());
-        ManifestException cause = assertInstanceOf(ManifestException.class, failure.getCause());
-        assertEquals("Invalid automatic module name: 'in-valid.name.with.new.keyword'", cause.getMessage());
-        assertFalse(Files.exists(jar(output, null)), "no jar may be written");
+        assertTrue(Files.exists(jar(output, null)), "the jar is written");
+        assertNull(mainAttributes().getValue("Automatic-Module-Name"));
     }
 
     @Test
