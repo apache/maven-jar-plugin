@@ -158,6 +158,12 @@
       <artifactId>slf4j-api</artifactId>
       <version>1.7.36</version>
     </dependency>
+    <dependency>
+      <groupId>org.slf4j</groupId>
+      <artifactId>slf4j-simple</artifactId>
+      <version>1.7.36</version>
+      <scope>test</scope>
+    </dependency>
 
     <!-- Test -->
     <dependency>
@@ -221,6 +227,8 @@
                 <ignoredUnusedDeclaredDependencies combine.children="append">
                   <!-- MojoExtension in maven-plugin-testing-harness uses plexus-xml types; the plugin's own classes do not -->
                   <ignoredUnusedDeclaredDependency>org.codehaus.plexus:plexus-xml</ignoredUnusedDeclaredDependency>
+                  <!-- SLF4J binding: lets tests read warnings that maven-archiver logs -->
+                  <ignoredUnusedDeclaredDependency>org.slf4j:slf4j-simple</ignoredUnusedDeclaredDependency>
                 </ignoredUnusedDeclaredDependencies>
               </configuration>
             </execution>
