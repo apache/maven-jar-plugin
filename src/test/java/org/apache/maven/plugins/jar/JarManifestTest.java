@@ -20,7 +20,9 @@ package org.apache.maven.plugins.jar;
 
 import javax.inject.Inject;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.PrintStream;
 import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -237,10 +239,23 @@ class JarManifestTest {
         files(classes, "myproject/HelloWorld.class");
         layout(mojo, "classesDirectory", classes, output);
 
-        mojo.execute();
+        ByteArrayOutputStream log = new ByteArrayOutputStream();
+        PrintStream stderr = System.err;
+        System.setErr(new PrintStream(log, true, "UTF-8"));
+        try {
+            mojo.execute();
+        } finally {
+            System.setErr(stderr);
+        }
 
         assertTrue(Files.exists(jar(output, null)), "the jar is written");
         assertNull(mainAttributes().getValue("Automatic-Module-Name"));
+        assertTrue(
+                log.toString("UTF-8")
+                        .contains(
+                                "The Automatic-Module-Name 'in-valid.name.with.new.keyword' is not a valid Java module"
+                                        + " name and cannot be sanitized"),
+                "a warning names the omitted Automatic-Module-Name");
     }
 
     @Test
